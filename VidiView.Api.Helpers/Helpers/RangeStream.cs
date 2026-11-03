@@ -1,5 +1,4 @@
-﻿using System.Diagnostics;
-using System.IO;
+﻿using System.IO;
 
 namespace VidiView.Api.Helpers;
 
@@ -23,7 +22,7 @@ public class RangeStream
             throw new ArgumentException("A positive length is required", nameof(maxLength));
 
         _baseStream = stream ?? throw new ArgumentNullException(nameof(stream));
-        Offset = Math.Clamp(fromPosition, 0, stream.Position);
+        Offset = Math.Clamp(fromPosition, 0, stream.Length);
         Length = Math.Min(stream.Length - Offset, maxLength);
 
         _baseStream.Position = Offset;
@@ -81,22 +80,13 @@ public class RangeStream
     {
         // Debug.Assert(false, "This is not the intended use for this stream...");
 
-        long realPos;
-        switch (origin)
+        var realPos = origin switch
         {
-            case SeekOrigin.Begin:
-                realPos = Math.Max(Offset, offset + Offset);
-                break;
-            case SeekOrigin.Current:
-                realPos = Math.Max(Offset, _baseStream.Position + offset);
-                break;
-            case SeekOrigin.End:
-                realPos = Math.Max(Offset, Offset + Length - offset);
-                break;
-            default:
-                throw new NotImplementedException();
-        }
-
+            SeekOrigin.Begin => Math.Max(Offset, offset + Offset),
+            SeekOrigin.Current => Math.Max(Offset, _baseStream.Position + offset),
+            SeekOrigin.End => Math.Max(Offset, Offset + Length - offset),
+            _ => throw new NotImplementedException(),
+        };
         _baseStream.Position = realPos;
         return Position;
     }
