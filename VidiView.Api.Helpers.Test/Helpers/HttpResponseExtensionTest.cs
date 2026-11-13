@@ -19,7 +19,7 @@ public class HttpResponseExtensionTest
     {
         var http = CreateHttpClient(true);
 
-        var response = await http.GetAsync("https://distributedmedical.com");
+        var response = await http.GetAsync("https://distributedmedical.com/sv/");
         await response.AssertNotProblemAsync();
 
         try
