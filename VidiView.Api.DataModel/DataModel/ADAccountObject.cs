@@ -45,7 +45,7 @@ public record ADAccountObject
     /// <summary>
     /// Email address
     /// </summary>
-    public string? EmailAddress { get; init; }
+    public string? Email { get; init; }
 
     /// <summary>
     /// The account disabled state
