@@ -6,8 +6,6 @@
         
 		<!-- Note! The version information is automatically updated by GitVersion when this package is build on GitHub -->
         <!--
-		<AssemblyVersion>5.0.0.0</AssemblyVersion>
-        <FileVersion>5.0</FileVersion>
         <Version>5.0-devbuild</Version>
 		-->
 
@@ -16,7 +14,7 @@
         <Authors>Distributed Medical AB</Authors>
         <Product>VidiView® Enterprise Imaging</Product>
         <Title>VidiView OpenAPI Data Model</Title>
-        <Copyright>Copyright © 2023-2025 Distributed Medical AB, https://distributedmedical.com. All rights reserved</Copyright>
+        <Copyright>Copyright © 2023-2026 Distributed Medical AB, https://distributedmedical.com. All rights reserved</Copyright>
         <Description>VidiView data model objects for accessing VidiView API</Description>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
@@ -29,25 +27,38 @@
 		<RootNamespace>VidiView.Api</RootNamespace>
         <ImplicitUsings>disable</ImplicitUsings>
         <Nullable>enable</Nullable>
-
-		<!-- Since this library contains classes that are used with serialization, 
-		     don't enable trimming at present -->
-		<IsTrimmable>false</IsTrimmable>
     </PropertyGroup>
 
     <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
         <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
     </PropertyGroup>
 
-    <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
-      <NoWarn>1701;1702;8618</NoWarn>
-      <TreatWarningsAsErrors>True</TreatWarningsAsErrors>
-    </PropertyGroup>
+    <PropertyGroup>
+		<TreatWarningsAsErrors>True</TreatWarningsAsErrors>
+		<AnalysisLevel>latest-recommended</AnalysisLevel>
 
-    <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
-      <NoWarn>1701;1702;8618</NoWarn>
-      <TreatWarningsAsErrors>True</TreatWarningsAsErrors>
-    </PropertyGroup>
+		<!-- Make method static -->
+		<NoWarn>$(NoWarn);CA1822</NoWarn>
+
+		<!-- Method naming -->
+		<NoWarn>$(NoWarn);CA1707;CA1711;CA1716;CA1720;CA1725</NoWarn>
+
+		<!-- Override Equals but not GetHashCode -->
+		<NoWarn>$(NoWarn);CS0659</NoWarn>
+
+		<!-- Localization behavior may vary -->
+		<NoWarn>$(NoWarn);CA1304;CA1305;CA1310;CA1311</NoWarn>
+		
+		<NoWarn>$(NoWarn);CS8618</NoWarn>
+	</PropertyGroup>
+
+	<!--Trimming and AOT settings-->
+	<PropertyGroup>
+		<EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+		<VerifyReferenceTrimCompatibility>true</VerifyReferenceTrimCompatibility>
+
+		<IsTrimmable>true</IsTrimmable>
+	</PropertyGroup>
 
     <ItemGroup>
         <None Include="..\DM diamond 128px.png" Pack="true" PackagePath="\" />

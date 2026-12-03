@@ -6,8 +6,7 @@ public static class ApiHomeExtensions
 {
     public static ApiCompatibility CheckApiCompatibility(this ApiHome home)
     {
-        if (home == null)
-            throw new ArgumentNullException(nameof(home));
+        ArgumentNullException.ThrowIfNull(home);
 
         if (Version.TryParse(home.ServerVersion, out var serverVersion))
         {

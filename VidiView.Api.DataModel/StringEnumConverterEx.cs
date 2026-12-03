@@ -73,7 +73,7 @@ public class StringEnumConverterEx<TEnum> : JsonConverter<TEnum>
 
         Debug.WriteLine($"{typeof(TEnum).FullName} does not define value {value}");
 
-        if (typeof(TEnum).GetCustomAttributes(typeof(FlagsAttribute), false).Any())
+        if (typeof(TEnum).GetCustomAttributes(typeof(FlagsAttribute), false).Length > 0)
         {
             // This is a Flags enum. Parse supported flags
             return ParseKnownFlags(value, options);

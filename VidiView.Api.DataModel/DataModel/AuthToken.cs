@@ -22,7 +22,7 @@ public record AuthToken
     /// <summary>
     /// Returns the current pseudonymization state
     /// </summary>
-    public bool Pseudonymize { get; init; } = false;
+    public bool Pseudonymize { get; init; }
 
     /// <summary>
     /// Any HAL Rest links associated with this object

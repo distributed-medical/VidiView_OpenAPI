@@ -105,7 +105,7 @@ public class VidiViewException : Exception
         }
     }
 
-    private static IReadOnlyDictionary<string, JsonElement> DeserializeProperties(string rawValue)
+    private static Dictionary<string, JsonElement> DeserializeProperties(string rawValue)
     {
         if (!string.IsNullOrEmpty(rawValue))
         {

@@ -6,7 +6,7 @@ public record LoginPin
     /// <summary>
     /// Is pin code set/enabled for user
     /// </summary>
-    public bool IsSet { get; init; } = false;
+    public bool IsSet { get; init; } 
 
     /// <summary>
     /// If pin is enabled for user, this property will hold the user's name

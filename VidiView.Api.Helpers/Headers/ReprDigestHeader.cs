@@ -15,7 +15,7 @@ public class ReprDigestHeader
         ArgumentNullException.ThrowIfNull(checksum, nameof(checksum));
         if (checksum.Length == 0)
         {
-            throw new ArgumentNullException("Zero length checksum not allowed");
+            throw new ArgumentNullException(nameof(checksum), "Zero length checksum not allowed");
         }
 
         return CreateSha256(Convert.ToBase64String(checksum));

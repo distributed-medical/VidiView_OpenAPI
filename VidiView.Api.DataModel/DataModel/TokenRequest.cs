@@ -17,7 +17,7 @@ public record TokenRequest
     /// <summary>
     /// If set, the returned token will be of one-time-password type
     /// </summary>
-    public bool OtpToken { get; init; } = false;
+    public bool OtpToken { get; init; } 
 
     /// <summary>
     /// Update the scope. 

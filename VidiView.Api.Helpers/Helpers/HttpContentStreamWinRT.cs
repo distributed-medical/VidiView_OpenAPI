@@ -48,7 +48,7 @@ public sealed class HttpContentStreamWinRT : IRandomAccessStreamWithContentType,
     private bool _isDisposed;
 
     private IProgress<ulong>? _progress;
-    private ulong _progressOffset = 0;
+    private ulong _progressOffset;
 
     private ContentInfo? _cachedResponse;
 
@@ -84,13 +84,13 @@ public sealed class HttpContentStreamWinRT : IRandomAccessStreamWithContentType,
     /// Set to null, to read the maximum allowed size 
     /// from the server
     /// </remarks>
-    public uint? MaxRequestSize { get; set; } = null;
+    public uint? MaxRequestSize { get; set; } 
 
     /// <summary>
     /// The stream content type
     /// </summary>
     public string? ContentType { get; private set; }
-    public bool CanRead { get; private set; } = false;
+    public bool CanRead { get; private set; } 
     public bool CanWrite => false;
     public ulong Position { get; private set; }
     public ulong Size { get => _size; set => throw new NotSupportedException(); }
@@ -107,8 +107,7 @@ public sealed class HttpContentStreamWinRT : IRandomAccessStreamWithContentType,
 
     public IRandomAccessStream CloneStream()
     {
-        if (_isDisposed)
-            throw new ObjectDisposedException(nameof(HttpContentStreamWinRT));
+        ObjectDisposedException.ThrowIf(_isDisposed, nameof(HttpContentStreamWinRT));
 
         return new HttpContentStreamWinRT(_httpClient, _requestUri)
         {
@@ -338,7 +337,7 @@ public sealed class HttpContentStreamWinRT : IRandomAccessStreamWithContentType,
         if (contentRange != null)
         {
             // Get from range header
-            if (!contentRange.Unit.Equals("bytes"))
+            if (!contentRange.Unit.Equals("bytes", StringComparison.Ordinal))
                 throw new NotSupportedException($"The response Content-range indicate units other than bytes: {contentRange.Unit ?? "<null>"}");
 
             var start = contentRange.FirstBytePosition ?? 0;

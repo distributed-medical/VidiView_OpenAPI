@@ -137,6 +137,15 @@ public class LinkCollection : IDictionary<string, Link>, IEquatable<LinkCollecti
         return _links.GetEnumerator();
     }
 
+    public override bool Equals(object? obj)
+    {
+        if (obj is LinkCollection other)
+        {
+            return Enumerable.SequenceEqual(this._links, other._links);
+        }
+        return base.Equals(obj);
+    }
+
     bool IEquatable<LinkCollection>.Equals(LinkCollection? other)
     {
         if (other == null)

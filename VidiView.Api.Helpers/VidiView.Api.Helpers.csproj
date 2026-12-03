@@ -6,8 +6,6 @@
 
 		<!-- Note! The version information is automatically updated by GitVersion when this package is build on GitHub -->
 		<!--
-		<AssemblyVersion>5.0.0.0</AssemblyVersion>
-        <FileVersion>5.0</FileVersion>
         <Version>5.0-devbuild</Version>
 		-->
 
@@ -16,7 +14,7 @@
         <Authors>Distributed Medical AB</Authors>
         <Product>VidiView® Enterprise Imaging</Product>
         <Title>VidiView OpenAPI Helper</Title>
-        <Copyright>Copyright © 2023-2025 Distributed Medical AB, https://distributedmedical.com. All rights reserved</Copyright>
+        <Copyright>Copyright © 2023-2026 Distributed Medical AB, https://distributedmedical.com. All rights reserved</Copyright>
         <Description>VidiView helper objects for accessing VidiView API</Description>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
         <PackageReadmeFile>README.md</PackageReadmeFile>
@@ -30,10 +28,6 @@
         <ImplicitUsings>disable</ImplicitUsings>
         <Nullable>enable</Nullable>
 		<ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>None</ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>
-
-		<!-- Since this library uses both reflection and serialization, 
-		     don't enable trimming at present -->
-		<IsTrimmable>false</IsTrimmable>
 	</PropertyGroup>
 
     <PropertyGroup Condition="'$(TargetFramework)'=='net8.0-windows10.0.17763.0'">
@@ -43,46 +37,47 @@
     <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
         <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
     </PropertyGroup>
+	
+	<PropertyGroup>
+		<TreatWarningsAsErrors>True</TreatWarningsAsErrors>
+		<AnalysisLevel>latest-recommended</AnalysisLevel>
 
-    <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net8.0|AnyCPU'">
-      <TreatWarningsAsErrors>True</TreatWarningsAsErrors>
-    </PropertyGroup>
+		<!-- Make method static -->
+		<NoWarn>$(NoWarn);CA1822</NoWarn>
 
-    <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net8.0-windows10.0.17763.0|AnyCPU'">
-      <TreatWarningsAsErrors>True</TreatWarningsAsErrors>
-    </PropertyGroup>
+		<!-- Method naming -->
+		<NoWarn>$(NoWarn);CA1707;CA1711;CA1716;CA1720;CA1725</NoWarn>
 
-    <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net8.0|x64'">
-      <TreatWarningsAsErrors>True</TreatWarningsAsErrors>
-    </PropertyGroup>
+		<!-- Logging style -->
+		<NoWarn>$(NoWarn);CA1727;CA1848;CA1873;CA2254</NoWarn>
+		
+		<!-- Exception not specific enough -->
+		<NoWarn>$(NoWarn);CA2201</NoWarn>
 
-    <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net8.0-windows10.0.17763.0|x64'">
-      <TreatWarningsAsErrors>True</TreatWarningsAsErrors>
-    </PropertyGroup>
+		<!-- Localization behavior may vary -->
+		<NoWarn>$(NoWarn);CA1304;CA1305;CA1310;CA1311</NoWarn>
 
-    <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net8.0|AnyCPU'">
-      <TreatWarningsAsErrors>True</TreatWarningsAsErrors>
-    </PropertyGroup>
+		<!-- Performance improvement -->
+		<NoWarn>$(NoWarn);CA1859</NoWarn>
+		
+		<NoWarn>$(NoWarn);CS8618</NoWarn>
+	</PropertyGroup>
 
-    <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net8.0-windows10.0.17763.0|AnyCPU'">
-      <TreatWarningsAsErrors>True</TreatWarningsAsErrors>
-    </PropertyGroup>
+	<!--Trimming and AOT settings-->
+	<PropertyGroup>
+		<EnableTrimAnalyzer>false</EnableTrimAnalyzer>
+		<VerifyReferenceTrimCompatibility>true</VerifyReferenceTrimCompatibility>
 
-    <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net8.0|x64'">
-      <TreatWarningsAsErrors>True</TreatWarningsAsErrors>
-    </PropertyGroup>
-
-    <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net8.0-windows10.0.17763.0|x64'">
-      <TreatWarningsAsErrors>True</TreatWarningsAsErrors>
-    </PropertyGroup>
-
+		<IsTrimmable>false</IsTrimmable>
+	</PropertyGroup>
+	
     <ItemGroup>
 		<None Include="..\DM diamond 128px.png" Pack="true" PackagePath="\" />
 		<None Include="README.md" Pack="true" PackagePath="" />
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.14" />
+        <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.15" />
     </ItemGroup>
 
     <ItemGroup>

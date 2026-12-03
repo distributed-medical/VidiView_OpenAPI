@@ -36,7 +36,7 @@ public class RangeStream
     /// <summary>
     /// If true, the underlying stream will be closed when this stream is closed or disposed
     /// </summary>
-    public bool CloseUnderlyingStream { get; set; } = false;
+    public bool CloseUnderlyingStream { get; set; } 
 
     /// <summary>
     /// Read from stream

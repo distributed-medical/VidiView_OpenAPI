@@ -26,8 +26,7 @@ public class HttpContentStream : Stream
     /// <exception cref="NotSupportedException"></exception>
     public static async Task<HttpContentStream> CreateFromResponse(HttpClient http, HttpResponseMessage response)
     {
-        if (response == null)
-            throw new ArgumentNullException(nameof(response));
+        ArgumentNullException.ThrowIfNull(response);
 
         var stream = new HttpContentStream(http, 
             response.RequestMessage?.RequestUri ?? throw new Exception("Expected the request uri to be set on response"))
@@ -161,8 +160,7 @@ public class HttpContentStream : Stream
     /// <exception cref="InvalidOperationException">Thrown if another read operation is currently active on this stream</exception>
     public override int Read(byte[] buffer, int offset, int count)
     {
-        if (_isDisposed)
-            throw new ObjectDisposedException(nameof(HttpContentStream));
+        ObjectDisposedException.ThrowIf(_isDisposed, nameof(HttpContentStream));
         if (!_singleReadLock.Wait(0))
             throw new InvalidOperationException("A read operation is already in progress on this stream");
 
@@ -214,7 +212,7 @@ public class HttpContentStream : Stream
             using var request = new HttpRequestMessage(HttpMethod.Get, _requestUri);
             request.Headers.Range = range;
             var response = await _http.SendAsync(request, HttpCompletionOption.ResponseContentRead, CancellationToken.None).ConfigureAwait(false)
-                ?? throw new NullReferenceException("Response unexpectedly null after completed send request");
+                ?? throw new InvalidOperationException("Response unexpectedly null after completed send request");
             await response.AssertNotMaintenanceModeAsync(_http).ConfigureAwait(false);
             await response.AssertSuccessAsync();
 

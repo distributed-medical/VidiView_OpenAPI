@@ -39,7 +39,7 @@ public static class LinkCollectionExtension
     public static Link GetRequired(this LinkCollection? links, string rel)
     {
         if (string.IsNullOrEmpty(rel))
-            throw new ArgumentException(nameof(rel));
+            throw new ArgumentException("Relation must be specified", nameof(rel));
 
         if (links?.TryGet(rel, out var r) == true)
             return r;

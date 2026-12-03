@@ -160,7 +160,7 @@ public static class HttpResponseMessageExtension
                     response.EnsureSuccessStatusCode();
 
                     Debug.Assert(false, "We should not get here ever..");
-                    throw new Exception("E_FAIL");
+                    throw new HttpRequestException("No error information provided");
             }
         }
     }

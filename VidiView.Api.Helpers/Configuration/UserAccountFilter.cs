@@ -28,5 +28,5 @@ public class UserAccountFilter
     /// <summary>
     /// Limit the returned number of hits. Set to 0 to return all hits.
     /// </summary>
-    public int MaximumHits { get; set; } = 0;
+    public int MaximumHits { get; set; }
 }

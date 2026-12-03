@@ -15,15 +15,16 @@ namespace VidiView.Api.Helpers;
 /// <summary>
 /// This is the Web Socket client that connects to VidiView server
 /// </summary>
+[SuppressMessage("Design", "CA1001:Types that own disposable fields should be disposable", Justification = "<Pending>")]
 public class WSClient
 {
     public const string DefaultSubProtocol = "vidiview.com+json";
 
-    readonly byte[] _receiveBuffer = new byte[16 * 1024];
-    readonly SemaphoreSlim _receiveLock = new SemaphoreSlim(1);
-    readonly SemaphoreSlim _sendLock = new SemaphoreSlim(1);
-    readonly ConcurrentDictionary<string, TaskCompletionSource<IWSReply>> _messageAwaitingReply = new();
-    readonly ILogger _logger;
+    private readonly byte[] _receiveBuffer = new byte[16 * 1024];
+    private readonly SemaphoreSlim _receiveLock = new SemaphoreSlim(1);
+    private readonly SemaphoreSlim _sendLock = new SemaphoreSlim(1);
+    private readonly ConcurrentDictionary<string, TaskCompletionSource<IWSReply>> _messageAwaitingReply = new();
+    private readonly ILogger _logger;
 
     ClientWebSocket? _socket;
     CancellationTokenSource? _cts;
@@ -105,7 +106,7 @@ public class WSClient
             authMessage.Authorization = authorization;
 
             await SendMessageInternalAsync(authMessage, socket, cancellationToken);
-            var message = await ReadMessageInternalAsync(socket, cancellationToken);
+            var message = await ReadMessageInternalAsync(socket, cancellationToken).ConfigureAwait(false);
 
             if (message is not AuthenticateReplyMessage response)
             {
@@ -173,7 +174,7 @@ public class WSClient
             return;
 
         // Cancel the message loop
-        _cts?.Cancel();
+        try { _cts?.Cancel(); } catch { }
         await Task.Delay(150);
 
         try
@@ -302,7 +303,7 @@ public class WSClient
         if (data.Length > MaxMessageSize)
         {
             _logger.LogError("IWSMessage size too large. {type} size is {bytes}, max size is {bytes}", message.MessageType, data.Length, MaxMessageSize);
-            throw new OutOfMemoryException("Message too large");
+            throw new ArgumentOutOfRangeException(nameof(message), "Message too large");
         }
 
         await _sendLock.WaitAsync(cancellationToken);
@@ -344,9 +345,9 @@ public class WSClient
     {
         ArgumentNullException.ThrowIfNull(message, nameof(message));
         if (string.IsNullOrEmpty(message.MessageId))
-            throw new ArgumentException("MessageId must be specified", nameof(message.MessageId));
+            throw new ArgumentException("MessageId must be specified", nameof(message));
         if (string.IsNullOrEmpty(message.MessageType))
-            throw new ArgumentException("MessageType must be specified", nameof(message.MessageType));
+            throw new ArgumentException("MessageType must be specified", nameof(message));
     }
 
     /// <summary>
@@ -355,8 +356,8 @@ public class WSClient
     /// <param name="socket"></param>
     private async void StartMessageReader()
     {
-        _cts = new CancellationTokenSource();
-        var cancellationToken = _cts.Token;
+        using var cts = _cts = new CancellationTokenSource();
+        var cancellationToken = cts.Token;
 
         _logger.LogDebug("IWSMessage reader started");
         var socket = _socket ?? throw new InvalidOperationException("Not connected");
@@ -425,7 +426,7 @@ public class WSClient
     /// <exception cref="Exception"></exception>
     async Task<IWSMessage?> ReadMessageInternalAsync(ClientWebSocket socket, CancellationToken cancellationToken)
     {
-        if (!_receiveLock.Wait(0))
+        if (!_receiveLock.Wait(0, CancellationToken.None))
         {
             _logger.LogError("Another receive operation is already outstanding for this web socket");
             return null;
