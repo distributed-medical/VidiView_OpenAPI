@@ -55,7 +55,7 @@ public static class HttpContentFactory
                 return hc;
 
             default:
-                var jsonBytes = JsonSerializer.SerializeToUtf8Bytes(content, content.GetType(), Options);
+                var jsonBytes = JsonSerializer.SerializeToUtf8Bytes(content, Options.GetTypeInfo(content.GetType()));
                 result = new ByteArrayContent(jsonBytes);
                 result.Headers.ContentType = new MediaTypeHeaderValue(contentType ?? "application/json");
                 return result;

@@ -52,7 +52,7 @@ public static class HttpContentFactoryWinRT
                 return hc;
 
             default:
-                var jsonBytes = JsonSerializer.SerializeToUtf8Bytes(content, content.GetType(), Options);
+                var jsonBytes = JsonSerializer.SerializeToUtf8Bytes(content, Options.GetTypeInfo(content.GetType()));
 
                 result = new HttpBufferContent(jsonBytes.AsBuffer());
                 result.Headers.ContentType = new HttpMediaTypeHeaderValue(contentType ?? "application/json");

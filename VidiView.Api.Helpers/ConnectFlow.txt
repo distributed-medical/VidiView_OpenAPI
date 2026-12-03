@@ -14,7 +14,7 @@ endif
 :CheckApiCompatibility();
 :RegisterDeviceAsync();
 if (Is granted?) is (No) then
-  :Display token; <<output>>
+  :Display token; <<output>> 
   end
 else (Yes)
 end if

@@ -1,6 +1,7 @@
 ﻿using System.Diagnostics;
 using System.Text.Json;
 using VidiView.Api.Exceptions;
+using VidiView.Api.Serialization;
 
 namespace VidiView.Api.DataModel;
 
@@ -118,7 +119,7 @@ public static class ProblemDetailExtension
                         return true;
 
                     case Type type when type == typeof(IdAndName):
-                        value = prop.Value.Value.Deserialize<IdAndName>(options)!;
+                        value = prop.Value.Value.Deserialize(options.GetTypeInfo<IdAndName>())!;
                         return true;
 
                     default:
@@ -146,7 +147,7 @@ public static class ProblemDetailExtension
         JsonElement json;
         try
         {
-            json = JsonSerializer.Deserialize<JsonElement>(problem.RawResponse);
+            json = JsonSerializer.Deserialize(problem.RawResponse, VidiViewJsonContext.Default.JsonElement);
         }
         catch (Exception ex)
         {

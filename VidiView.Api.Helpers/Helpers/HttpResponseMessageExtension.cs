@@ -25,7 +25,7 @@ public static class HttpResponseMessageExtension
         try
         {
             var stream = response.Content.ReadAsStream();
-            return JsonSerializer.Deserialize<T>(stream, Options)!;
+            return JsonSerializer.Deserialize(stream, Options.GetTypeInfo<T>())!;
         }
         catch (Exception ex)
         {
@@ -52,7 +52,7 @@ public static class HttpResponseMessageExtension
         try
         {
             var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
-            return (await JsonSerializer.DeserializeAsync<T>(stream, Options))!;
+            return (await JsonSerializer.DeserializeAsync(stream, Options.GetTypeInfo<T>()))!;
         }
         catch (Exception ex)
         {
@@ -89,7 +89,7 @@ public static class HttpResponseMessageExtension
             ProblemDetails problem;
             try
             {
-                problem = JsonSerializer.Deserialize<ProblemDetails>(bufferedResponse, Options)
+                problem = JsonSerializer.Deserialize(bufferedResponse, Options.GetTypeInfo<ProblemDetails>())
                     ?? throw new E1039_DeserializeException("The response was empty", typeof(ProblemDetails), null)
                     {
                         RawResponse = bufferedResponse,

@@ -27,7 +27,7 @@ public static class HttpResponseMessageExtensionWinRT
         try
         {
             var stream = response.Content.ReadAsInputStreamAsync().GetResults(); // Note sync call!
-            return JsonSerializer.Deserialize<T>(stream.AsStreamForRead(), Options)!;
+            return JsonSerializer.Deserialize(stream.AsStreamForRead(), Options.GetTypeInfo<T>())!;
         }
         catch (Exception ex)
         {
@@ -54,7 +54,7 @@ public static class HttpResponseMessageExtensionWinRT
         try
         {
             var stream = await response.Content.ReadAsInputStreamAsync();
-            return (await JsonSerializer.DeserializeAsync<T>(stream.AsStreamForRead(), Options))!;
+            return (await JsonSerializer.DeserializeAsync(stream.AsStreamForRead(), Options.GetTypeInfo<T>()))!;
         }
         catch (Exception ex)
         {
@@ -86,7 +86,7 @@ public static class HttpResponseMessageExtensionWinRT
             ProblemDetails problem;
             try
             {
-                problem = JsonSerializer.Deserialize<ProblemDetails>(bufferedResponse, Options)
+                problem = JsonSerializer.Deserialize(bufferedResponse, Options.GetTypeInfo<ProblemDetails>())
                     ?? throw new E1039_DeserializeException("The response was empty", typeof(ProblemDetails), null)
                     {
                         RawResponse = bufferedResponse,

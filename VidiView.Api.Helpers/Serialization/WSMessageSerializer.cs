@@ -1,7 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using System.Collections.Concurrent;
 using System.Diagnostics;
-using System.IO;
 using System.Linq.Expressions;
 using System.Text.Json;
 using VidiView.Api.WSMessaging;
@@ -10,7 +9,47 @@ namespace VidiView.Api.Serialization;
 
 public static class WSMessageSerializer
 {
-    private static readonly ConcurrentDictionary<string, Type> _resolvedTypes = new ConcurrentDictionary<string, Type>();
+    /// <summary>
+    /// The message types defined by this library. These are resolved without reflection
+    /// </summary>
+    internal static readonly IReadOnlyDictionary<string, Type> BuiltInMessageTypes = new[]
+    {
+        typeof(AnnotationDeletedMessage),
+        typeof(AnnotationUpdatedMessage),
+        typeof(AuthenticateMessage),
+        typeof(AuthenticateReplyMessage),
+        typeof(ConferenceActiveMessage),
+        typeof(ConferenceAdvertisementMessage),
+        typeof(ConferencePointerMessage),
+        typeof(ConferenceSourceStateMessage),
+        typeof(EchoMessage),
+        typeof(EchoReplyMessage),
+        typeof(MediaFileDeletedMessage),
+        typeof(MediaFileFavouriteMessage),
+        typeof(MediaFileUpdatedMessage),
+        typeof(PseudonymizeMessage),
+        typeof(QueuedItemDeletedMessage),
+        typeof(QueuedItemUpdatedMessage),
+        typeof(RestoreFileStatusMessage),
+        typeof(StudyBeginReviewMessage),
+        typeof(StudyCreatedMessage),
+        typeof(StudyDeletedMessage),
+        typeof(StudyEndReviewMessage),
+        typeof(StudyUnderReviewMessage),
+        typeof(StudyUpdatedMessage),
+    }.ToDictionary(t => t.ToString());
+
+    private static readonly ConcurrentDictionary<string, Type> _resolvedTypes = new ConcurrentDictionary<string, Type>(BuiltInMessageTypes);
+
+    /// <summary>
+    /// The options used to serialize and deserialize messages
+    /// </summary>
+    /// <remarks>
+    /// In a trimmed application, external message types added using <see cref="AddMessageType"/>
+    /// must also be supported by these options. Use <see cref="VidiViewJson.CreateOptions"/> to
+    /// include your own source generated <see cref="System.Text.Json.Serialization.JsonSerializerContext"/>
+    /// </remarks>
+    public static JsonSerializerOptions Options { get; set; } = VidiViewJson.DefaultOptions;
 
     /// <summary>
     /// Add external message type that is not enumerated by this library
@@ -18,6 +57,9 @@ public static class WSMessageSerializer
     /// <param name="messageType"></param>
     /// <param name="type"></param>
     /// <exception cref="NotSupportedException"></exception>
+    /// <remarks>
+    /// In a trimmed application, external message types are only resolved if added using this method.
+    /// </remarks>
     public static void AddMessageType(string messageType, Type type)
     {
         if (!type.IsAssignableTo(typeof(IWSMessage)))
@@ -35,14 +77,7 @@ public static class WSMessageSerializer
     /// <returns></returns>
     public static byte[] Serialize(this IWSMessage message)
     {
-        using var ms = new MemoryStream(16 * 1024);
-        JsonSerializer.Serialize(
-            new Utf8JsonWriter(ms),
-            message,
-            message.GetType(),
-            VidiViewJson.DefaultOptions);
-
-        return ms.ToArray();
+        return JsonSerializer.SerializeToUtf8Bytes(message, Options.GetTypeInfo(message.GetType()));
     }
 
     /// <summary>
@@ -65,12 +100,13 @@ public static class WSMessageSerializer
     /// <returns></returns>
     public static bool TryDeserialize(Span<byte> buffer, ILogger? logger, out IWSMessage? message)
     {
-        string propertyName = VidiViewJson.DefaultOptions?.PropertyNamingPolicy?.ConvertName(nameof(IWSMessage.MessageType))
+        var options = Options ?? VidiViewJson.DefaultOptions;
+        string propertyName = options.PropertyNamingPolicy?.ConvertName(nameof(IWSMessage.MessageType))
             ?? nameof(IWSMessage.MessageType);
 
         try
         {
-            var deserializedModel = JsonSerializer.Deserialize<JsonElement>(buffer);
+            var deserializedModel = JsonSerializer.Deserialize(buffer, VidiViewJsonContext.Default.JsonElement);
             if (deserializedModel.TryGetProperty(propertyName, out var messageType))
             {
                 var typeName = messageType.GetString();
@@ -79,7 +115,7 @@ public static class WSMessageSerializer
                     try
                     {
                         var tp = ResolveMessageType(typeName);
-                        message = deserializedModel.Deserialize(tp, VidiViewJson.DefaultOptions) as IWSMessage;
+                        message = deserializedModel.Deserialize(options.GetTypeInfo(tp)) as IWSMessage;
                         return message != null;
                     }
                     catch (NotSupportedException ex)
@@ -107,7 +143,8 @@ public static class WSMessageSerializer
     }
 
     /// <summary>
-    /// This will look through all loaded assemblies to find a 
+    /// Resolve the message type from the registered message types. If not registered, and reflection
+    /// is enabled, this will look through all loaded assemblies to find a 
     /// type matching the name and that implements IWSMessage
     /// </summary>
     /// <param name="typeName"></param>
@@ -122,14 +159,16 @@ public static class WSMessageSerializer
 
         try
         {
-            var typesMatchingName = FindType(typeName);
-
-            // Find type implementing the IWSMessage
-            type = typesMatchingName.First();
+            type = FindTypeUsingReflection(typeName);
         }
         catch (Exception ex)
         {
             throw new NotSupportedException($"Unable to resolve type {typeName}. You can add it using AddMessageType() function", ex);
+        }
+
+        if (type == null)
+        {
+            throw new NotSupportedException($"Unable to resolve type {typeName}. You can add it using AddMessageType() function");
         }
 
         if (!type.IsAssignableTo(typeof(IWSMessage)))
@@ -141,6 +180,26 @@ public static class WSMessageSerializer
         return type;
     }
 
+    [UnconditionalSuppressMessage("Trimming", "IL2026:RequiresUnreferencedCode",
+        Justification = "Only used when reflection based serialization is enabled, which is disabled by default in trimmed applications. Message types must then be registered using AddMessageType()")]
+    [UnconditionalSuppressMessage("AOT", "IL3050:RequiresDynamicCode",
+        Justification = "Only used when reflection based serialization is enabled, which is disabled by default in AOT compiled applications. Message types must then be registered using AddMessageType()")]
+    private static Type? FindTypeUsingReflection(string typeName)
+    {
+        // A type found this way can't be deserialized anyway unless reflection based
+        // serialization is enabled, so tie the type discovery to the same feature switch.
+        // This allows the trimmer to remove the code below.
+        if (!JsonSerializer.IsReflectionEnabledByDefault)
+        {
+            return null;
+        }
+
+        // Find type implementing the IWSMessage
+        return FindType(typeName).First();
+    }
+
+    [RequiresUnreferencedCode("Searches all loaded assemblies for the type")]
+    [RequiresDynamicCode("Constructs generic types at runtime")]
     private static IEnumerable<Type> FindType(string typeName)
     {
         string[]? genericTypeParams = ExtractGenericTypeParameters(ref typeName);
@@ -166,6 +225,7 @@ public static class WSMessageSerializer
         }
     }
 
+    [RequiresUnreferencedCode("Searches all loaded assemblies for the type")]
     private static Type FindPrototypeType(string typeName, string[] genericTypeParams)
     {
         var allTypes = EnumerateAllTypes();
@@ -178,6 +238,7 @@ public static class WSMessageSerializer
             ?? throw new TypeLoadException($"Failed to load type {messageType}");
     }
 
+    [RequiresUnreferencedCode("Searches all loaded assemblies for the type")]
     private static IEnumerable<Type> FindConcreteType(string typeName)
     {
         // Check if the type exists locally, or in Core
@@ -192,6 +253,7 @@ public static class WSMessageSerializer
                select t;
     }
 
+    [RequiresUnreferencedCode("Enumerates all types in all loaded assemblies")]
     private static IEnumerable<Type> EnumerateAllTypes()
     {
         // Enumerate all types

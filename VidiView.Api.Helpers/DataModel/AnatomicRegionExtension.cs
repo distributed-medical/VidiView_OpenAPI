@@ -67,7 +67,7 @@ public static class AnatomicRegionExtension
             return null!;
         }
 
-        return System.Text.Json.JsonSerializer.Serialize(region, VidiViewJson.DefaultOptions);
+        return System.Text.Json.JsonSerializer.Serialize(region, VidiViewJson.DefaultOptions.GetTypeInfo<AnatomicRegion>());
     }
 
 }

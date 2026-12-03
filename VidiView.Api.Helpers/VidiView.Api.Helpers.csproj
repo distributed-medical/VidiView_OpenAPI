@@ -65,10 +65,10 @@
 
 	<!--Trimming and AOT settings-->
 	<PropertyGroup>
-		<EnableTrimAnalyzer>false</EnableTrimAnalyzer>
+		<EnableTrimAnalyzer>true</EnableTrimAnalyzer>
 		<VerifyReferenceTrimCompatibility>true</VerifyReferenceTrimCompatibility>
 
-		<IsTrimmable>false</IsTrimmable>
+		<IsTrimmable>true</IsTrimmable>
 	</PropertyGroup>
 	
     <ItemGroup>
