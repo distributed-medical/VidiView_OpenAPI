@@ -93,7 +93,7 @@ public class SettingsRepository
         return false;
     }
 
-    public async Task SetOverrideAsync(string key, SettingValueOverride value)
+    public async Task SetOverrideAsync(string key, VidiView.Api.Configuration.DataModel.SettingValueOverride value)
     {
         // Read settings if not already done
         var settings = await GetSettingsAsync();
@@ -105,7 +105,7 @@ public class SettingsRepository
         await response.AssertSuccessAsync();
     }
 
-    public Task DeleteOverrideAsync(string key, SettingValueOverride value)
+    public Task DeleteOverrideAsync(string key, VidiView.Api.Configuration.DataModel.SettingValueOverride value)
     {
         return DeleteOverrideAsync(key, value.OverriddenBy, value.Id);
     }
