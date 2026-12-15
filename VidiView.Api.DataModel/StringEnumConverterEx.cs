@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics;
+using System.Globalization;
 using System.Numerics;
 using System.Text.Json;
 
@@ -48,7 +49,7 @@ public class StringEnumConverterEx<TEnum> : JsonConverter<TEnum>
                     var success = reader.TryGetInt64(out var l);
                     if (success)
                     {
-                        value = l.ToString();
+                        value = l.ToString(CultureInfo.InvariantCulture);
                         success = Enum.TryParse(typeof(TEnum), value, out var result2);
                         if (success)
                         {

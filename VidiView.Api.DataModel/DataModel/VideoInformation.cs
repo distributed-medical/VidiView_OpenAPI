@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.Globalization;
+using System.Text;
 
 namespace VidiView.Api.DataModel;
 
@@ -35,22 +36,22 @@ public record VideoInformation
         else if (Width == 3840 && Height == 2160)
             sb.Append("2160p");
         else
-            sb.Append($"{Width}x{Height}");
+            sb.Append(CultureInfo.InvariantCulture, $"{Width}x{Height}");
 
         if (FrameRate > 0)
         {
             if (FrameRate * 100 == Math.Floor(FrameRate.Value) * 100)
-                sb.Append($"@{FrameRate:0}Hz"); // No decimals
+                sb.Append(CultureInfo.InvariantCulture, $"@{FrameRate:0}Hz"); // No decimals
             else
-                sb.Append($"@{FrameRate:0.00}Hz");
+                sb.Append(CultureInfo.InvariantCulture, $"@{FrameRate:0.00}Hz");
         }
 
         if (Bitrate > 0)
         {
             if (Bitrate < 1000000)
-                sb.Append($" ({Bitrate / 1000D:0}Kbit/s)");
+                sb.Append(CultureInfo.InvariantCulture, $" ({Bitrate / 1000D:0}Kbit/s)");
             else
-                sb.Append($" ({Bitrate / 1000000D:0.0}Mbit/s)");
+                sb.Append(CultureInfo.InvariantCulture, $" ({Bitrate / 1000000D:0.0}Mbit/s)");
         }
 
         return sb.ToString();

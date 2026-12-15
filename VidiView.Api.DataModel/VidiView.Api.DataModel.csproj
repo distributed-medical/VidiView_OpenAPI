@@ -37,18 +37,10 @@
 		<TreatWarningsAsErrors>True</TreatWarningsAsErrors>
 		<AnalysisLevel>latest-recommended</AnalysisLevel>
 
-		<!-- Make method static -->
-		<NoWarn>$(NoWarn);CA1822</NoWarn>
-
 		<!-- Method naming -->
-		<NoWarn>$(NoWarn);CA1707;CA1711;CA1716;CA1720;CA1725</NoWarn>
+		<NoWarn>$(NoWarn);CA1711</NoWarn>
 
-		<!-- Override Equals but not GetHashCode -->
-		<NoWarn>$(NoWarn);CS0659</NoWarn>
-
-		<!-- Localization behavior may vary -->
-		<NoWarn>$(NoWarn);CA1304;CA1305;CA1310;CA1311</NoWarn>
-		
+		<!-- Non-nullable fields are intended to be deserialized -->
 		<NoWarn>$(NoWarn);CS8618</NoWarn>
 	</PropertyGroup>
 

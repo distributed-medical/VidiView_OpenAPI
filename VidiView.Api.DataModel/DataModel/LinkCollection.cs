@@ -155,4 +155,14 @@ public class LinkCollection : IDictionary<string, Link>, IEquatable<LinkCollecti
 
         return Enumerable.SequenceEqual(this._links, other._links);
     }
+
+    public override int GetHashCode()
+    {
+        var hash = new HashCode();
+        foreach (var link in _links)
+        {
+            hash.Add(link);
+        }
+        return hash.ToHashCode();
+    }
 }

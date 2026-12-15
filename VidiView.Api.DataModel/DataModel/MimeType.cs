@@ -20,14 +20,14 @@ public record MimeType
 
 
     [JsonIgnore]
-    public bool IsVideoType => Type?.StartsWith("video/") == true;
+    public bool IsVideoType => Type.StartsWith("video/", StringComparison.Ordinal);
 
     [JsonIgnore]
-    public bool IsImageType => Type?.StartsWith("image/") == true;
+    public bool IsImageType => Type.StartsWith("image/", StringComparison.Ordinal);
 
     [JsonIgnore]
-    public bool IsAudioType => Type?.StartsWith("audio/") == true;
+    public bool IsAudioType => Type.StartsWith("audio/", StringComparison.Ordinal);
 
     [JsonIgnore]
-    public bool IsDicomType => Type?.StartsWith("application/dicom") == true;
+    public bool IsDicomType => Type.StartsWith("application/dicom", StringComparison.Ordinal);
 }

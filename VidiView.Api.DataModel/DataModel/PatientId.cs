@@ -6,7 +6,9 @@ public record PatientId
     /// <summary>
     /// The VidiView ID of the patient
     /// </summary>
+#pragma warning disable CA1720 // Identifier contains type name
     public Guid? Guid { get; init; }
+#pragma warning restore CA1720 // Identifier contains type name
 
     /// <summary>
     /// The patient id number (for instance, Swedish personnummer)
